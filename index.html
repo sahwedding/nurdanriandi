@@ -3022,51 +3022,161 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
     }
   }
 
-  // --- 3. KUPU-KUPU DENIM BLUE & CHAMPAGNE GOLD ---
-  class Butterfly {
-    constructor() {
-      this.reset(true);
-    }
+  <!-- Kanvas Animasi Kupu-Kupu & Fairytale Sparkles -->
+<canvas id="fairytale-canvas" style="position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9999; display:block;"></canvas>
 
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  const canvas = document.getElementById('fairytale-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    width = document.documentElement.clientWidth || window.innerWidth;
+    height = document.documentElement.clientHeight || window.innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  const PALETTE = {
+    denimDeep: '#1E3650',
+    denimClassic: '#2B4C6F',
+    denimSoft: '#5A82A6',
+    goldChampagne: '#C49A45',
+    goldLight: '#F3DFB6',
+    sparkleWhite: '#FFFDF7'
+  };
+
+  // 1. Debu Cahaya Emas
+  class GoldenDust {
+    constructor() { this.reset(true); }
+    reset(initial = false) {
+      this.x = Math.random() * width;
+      this.y = initial ? Math.random() * height : height + 10;
+      this.radius = Math.random() * 2.5 + 0.8;
+      this.speedY = -(Math.random() * 0.4 + 0.15);
+      this.speedX = (Math.random() - 0.5) * 0.3;
+      this.alpha = Math.random() * 0.7 + 0.3;
+      this.pulseSpeed = Math.random() * 0.03 + 0.015;
+      this.pulseOffset = Math.random() * Math.PI * 2;
+    }
+    update(time) {
+      this.x += this.speedX + Math.sin(time * 0.001 + this.pulseOffset) * 0.2;
+      this.y += this.speedY;
+      this.currentAlpha = this.alpha * (0.6 + 0.4 * Math.sin(time * this.pulseSpeed + this.pulseOffset));
+      if (this.y < -10 || this.x < -10 || this.x > width + 10) this.reset();
+    }
+    draw() {
+      ctx.save();
+      const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius * 3.5);
+      grad.addColorStop(0, `rgba(243, 223, 182, ${this.currentAlpha})`);
+      grad.addColorStop(0.5, `rgba(196, 154, 69, ${this.currentAlpha * 0.55})`);
+      grad.addColorStop(1, 'rgba(196, 154, 69, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // 2. Kilauan Bintang Fairytale
+  class FairytaleSparkle {
+    constructor() { this.reset(true); }
+    reset(initial = false) {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.maxSize = Math.random() * 7 + 3.5;
+      this.life = initial ? Math.random() * 100 : 0;
+      this.maxLife = Math.random() * 85 + 65;
+      this.rotation = Math.random() * Math.PI;
+      this.isGold = Math.random() > 0.3;
+    }
+    update() {
+      this.life++;
+      this.rotation += 0.01;
+      if (this.life >= this.maxLife) this.reset();
+    }
+    draw() {
+      const progress = this.life / this.maxLife;
+      const intensity = Math.sin(progress * Math.PI);
+      const size = this.maxSize * intensity;
+      if (size <= 0.2) return;
+
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation);
+
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2.5);
+      glow.addColorStop(0, this.isGold ? `rgba(243, 223, 182, ${intensity * 0.85})` : `rgba(255, 253, 247, ${intensity * 0.9})`);
+      glow.addColorStop(1, 'rgba(196, 154, 69, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = this.isGold ? PALETTE.goldLight : PALETTE.sparkleWhite;
+      ctx.beginPath();
+      const inner = size * 0.2;
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? size : inner;
+        const angle = (i * Math.PI) / 4;
+        const px = Math.cos(angle) * r;
+        const py = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // 3. Kupu-Kupu Denim Blue & Champagne Gold
+  class Butterfly {
+    constructor() { this.reset(true); }
     reset(initial = false) {
       const fromLeft = Math.random() > 0.5;
       this.x = initial ? Math.random() * width : (fromLeft ? -40 : width + 40);
       this.y = initial ? Math.random() * height : Math.random() * (height * 0.85) + height * 0.05;
-      this.scale = Math.random() * 0.45 + 0.55; // Ukuran bervariasi (0.55x - 1.0x)
-      this.vx = (fromLeft ? 1 : -1) * (Math.random() * 0.55 + 0.35);
-      this.vy = (Math.random() - 0.5) * 0.3;
+      this.scale = Math.random() * 0.45 + 0.65;
+      this.vx = (fromLeft ? 1 : -1) * (Math.random() * 0.6 + 0.35);
+      this.vy = (Math.random() - 0.5) * 0.35;
       this.flapSpeed = Math.random() * 0.06 + 0.09;
       this.flapPhase = Math.random() * Math.PI * 2;
       this.wanderPhase = Math.random() * Math.PI * 2;
       this.angle = 0;
     }
-
-    update(time) {
+    update() {
       this.wanderPhase += 0.02;
       this.flapPhase += this.flapSpeed;
 
-      // Gerakan melayang organik
       const currentVx = this.vx + Math.cos(this.wanderPhase * 0.7) * 0.25;
       const currentVy = this.vy + Math.sin(this.wanderPhase) * 0.45 - 0.08;
 
       this.x += currentVx;
       this.y += currentVy;
 
-      // Arah hadap tubuh kupu-kupu mengikuti arah terbang
       const targetAngle = Math.atan2(currentVy, currentVx) + Math.PI / 2;
       this.angle += (targetAngle - this.angle) * 0.08;
 
-      // Reset jika keluar jauh dari layar
       if (this.x < -70 || this.x > width + 70 || this.y < -70 || this.y > height + 70) {
         this.reset(false);
       }
     }
-
     drawWingSide(sideSign, wingScaleX) {
       ctx.save();
       ctx.scale(sideSign * wingScaleX, 1);
 
-      // SAYAP ATAS (Forewing) - Lapisan Gradien Denim Blue & Tepian Emas
+      // Sayap Atas (Denim Blue Gradient + Tepian Emas)
       const upperGrad = ctx.createLinearGradient(0, -18, 24, 4);
       upperGrad.addColorStop(0, PALETTE.denimDeep);
       upperGrad.addColorStop(0.55, PALETTE.denimClassic);
@@ -3075,7 +3185,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
 
       ctx.fillStyle = upperGrad;
       ctx.strokeStyle = PALETTE.goldLight;
-      ctx.lineWidth = 0.9;
+      ctx.lineWidth = 1;
 
       ctx.beginPath();
       ctx.moveTo(0, -2);
@@ -3085,9 +3195,9 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
       ctx.fill();
       ctx.stroke();
 
-      // Aksen guratan emas halus pada sayap atas
-      ctx.strokeStyle = 'rgba(243, 223, 182, 0.45)';
-      ctx.lineWidth = 0.6;
+      // Guratan Emas Sayap Atas
+      ctx.strokeStyle = 'rgba(243, 223, 182, 0.55)';
+      ctx.lineWidth = 0.7;
       ctx.beginPath();
       ctx.moveTo(2, -2);
       ctx.quadraticCurveTo(14, -12, 21, -8);
@@ -3095,7 +3205,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
       ctx.quadraticCurveTo(13, -4, 19, -1);
       ctx.stroke();
 
-      // SAYAP BAWAH (Hindwing) - Lapisan Gradien Champagne Gold & Denim Soft
+      // Sayap Bawah (Champagne Gold & Soft Denim)
       const lowerGrad = ctx.createLinearGradient(0, 2, 18, 20);
       lowerGrad.addColorStop(0, PALETTE.denimClassic);
       lowerGrad.addColorStop(0.45, PALETTE.goldChampagne);
@@ -3103,7 +3213,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
 
       ctx.fillStyle = lowerGrad;
       ctx.strokeStyle = PALETTE.goldLight;
-      ctx.lineWidth = 0.8;
+      ctx.lineWidth = 0.9;
 
       ctx.beginPath();
       ctx.moveTo(0, 2);
@@ -3115,9 +3225,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
 
       ctx.restore();
     }
-
     draw() {
-      // Simulasi perspektif mengepak 3D (lebar sayap menyempit saat menutup)
       const flap = Math.sin(this.flapPhase);
       const wingScaleX = 0.25 + 0.75 * Math.abs(flap);
 
@@ -3126,23 +3234,20 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
       ctx.rotate(this.angle);
       ctx.scale(this.scale, this.scale);
 
-      // Efek pendar cahaya lembut di sekitar kupu-kupu
-      ctx.shadowColor = 'rgba(243, 223, 182, 0.55)';
-      ctx.shadowBlur = 10;
+      ctx.shadowColor = 'rgba(243, 223, 182, 0.65)';
+      ctx.shadowBlur = 12;
 
-      // Gambar sayap kiri dan kanan
       this.drawWingSide(1, wingScaleX);
       this.drawWingSide(-1, wingScaleX);
 
-      // Tubuh kupu-kupu & antena emas
       ctx.shadowBlur = 0;
       ctx.fillStyle = PALETTE.denimDeep;
       ctx.beginPath();
-      ctx.ellipse(0, 2, 1.4, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 2, 1.5, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = PALETTE.goldLight;
-      ctx.lineWidth = 0.7;
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.moveTo(-0.5, -5);
       ctx.quadraticCurveTo(-3, -11, -5, -12);
@@ -3154,38 +3259,22 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
     }
   }
 
-  // Sesuaikan jumlah partikel agar tetap ringan & mulus di layar HP maupun Desktop
-  const isMobile = window.innerWidth < 768;
-  const butterflies = Array.from({ length: isMobile ? 7 : 12 }, () => new Butterfly());
-  const sparkles = Array.from({ length: isMobile ? 28 : 48 }, () => new FairytaleSparkle());
-  const dusts = Array.from({ length: isMobile ? 35 : 65 }, () => new GoldenDust());
+  const isMobile = width < 768;
+  const butterflies = Array.from({ length: isMobile ? 8 : 14 }, () => new Butterfly());
+  const sparkles = Array.from({ length: isMobile ? 35 : 55 }, () => new FairytaleSparkle());
+  const dusts = Array.from({ length: isMobile ? 45 : 75 }, () => new GoldenDust());
 
   function animate(time) {
     ctx.clearRect(0, 0, width, height);
-
-    // 1. Gambar debu emas di lapisan paling belakang
-    for (let i = 0; i < dusts.length; i++) {
-      dusts[i].update(time);
-      dusts[i].draw();
-    }
-
-    // 2. Gambar kilauan bintang berkedip
-    for (let i = 0; i < sparkles.length; i++) {
-      sparkles[i].update();
-      sparkles[i].draw();
-    }
-
-    // 3. Gambar kupu-kupu denim-emas di lapisan depan
-    for (let i = 0; i < butterflies.length; i++) {
-      butterflies[i].update(time);
-      butterflies[i].draw();
-    }
-
+    for (let i = 0; i < dusts.length; i++) { dusts[i].update(time); dusts[i].draw(); }
+    for (let i = 0; i < sparkles.length; i++) { sparkles[i].update(); sparkles[i].draw(); }
+    for (let i = 0; i < butterflies.length; i++) { butterflies[i].update(); butterflies[i].draw(); }
     requestAnimationFrame(animate);
   }
 
   requestAnimationFrame(animate);
-})();
+});
+</script>
 </script>
 </body></html>
 <canvas id="fairytale-canvas"></canvas>
